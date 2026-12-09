@@ -11,6 +11,7 @@ Läuft komplett auf dem eigenen Computer, ohne Konto, ohne Cloud und ohne Instal
 🎬 **Erklärvideo (DE/EN):** [https://youtu.be/x_zliMrN9CY](https://youtu.be/x_zliMrN9CY)
 
 [![Kühl-Check Erklärvideo](docs/thumb.png)](https://youtu.be/x_zliMrN9CY)
+
 🔧 **Anleitung „Harte Sicherheitsgrenze“ für den Fachbetrieb:** [docs/sicherheitsgrenze.md](docs/sicherheitsgrenze.md)
 
 ## Welches Problem es löst

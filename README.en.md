@@ -11,6 +11,7 @@ Runs entirely on your own computer: no account, no cloud, no extra packages to i
 🎬 **Explainer video (DE/EN):** [https://youtu.be/x_zliMrN9CY](https://youtu.be/x_zliMrN9CY)
 
 [![Cooling Check explainer video](docs/thumb.png)](https://youtu.be/x_zliMrN9CY)
+
 🔧 **"Hard safety limit" guide for your contractor:** [docs/safety-limit.en.md](docs/safety-limit.en.md)
 
 ## The problem
