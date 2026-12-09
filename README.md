@@ -8,7 +8,9 @@ Läuft komplett auf dem eigenen Computer, ohne Konto, ohne Cloud und ohne Instal
 ![Kühl-Check – Startseite](docs/start.png)
 
 ⬇️ **Download:** https://github.com/RubynVedder/kuehl-check/releases/latest (Windows: `Kuehl-Check.exe` · Linux/Mac: ZIP)
-🎬 **Erklärvideo (DE/EN):** _folgt_
+🎬 **Erklärvideo (DE/EN):** [https://youtu.be/x_zliMrN9CY](https://youtu.be/x_zliMrN9CY)
+
+[![Kühl-Check Erklärvideo](docs/thumb.png)](https://youtu.be/x_zliMrN9CY)
 🔧 **Anleitung „Harte Sicherheitsgrenze“ für den Fachbetrieb:** [docs/sicherheitsgrenze.md](docs/sicherheitsgrenze.md)
 
 ## Welches Problem es löst

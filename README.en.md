@@ -8,7 +8,9 @@ Runs entirely on your own computer: no account, no cloud, no extra packages to i
 ![Cooling Check – result](docs/result_en.png)
 
 ⬇️ **Download:** https://github.com/RubynVedder/kuehl-check/releases/latest (Windows: `Kuehl-Check.exe` · Linux/Mac: ZIP)
-🎬 **Explainer video (DE/EN):** _coming soon_
+🎬 **Explainer video (DE/EN):** [https://youtu.be/x_zliMrN9CY](https://youtu.be/x_zliMrN9CY)
+
+[![Cooling Check explainer video](docs/thumb.png)](https://youtu.be/x_zliMrN9CY)
 🔧 **"Hard safety limit" guide for your contractor:** [docs/safety-limit.en.md](docs/safety-limit.en.md)
 
 ## The problem
