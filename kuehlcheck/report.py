@@ -6,7 +6,7 @@ import datetime as _dt
 from html import escape as e
 
 from . import VERSION
-from .assess import MEASURES, SEV_LABEL
+from .assess import MEASURES, SEV_LABEL, is_vpn_mapping
 from .signatures import PORTS
 
 T = {
@@ -177,8 +177,14 @@ def build_report(result: dict, lang: str = "de", business: str = "", scan: dict 
             out.append(f"<div class='small'>{e(router['error'])}</div>")
         if router.get("mappings"):
             out.append("<table><tr><th>Extern</th><th>→ Intern</th><th>" + ("Beschreibung" if L == 0 else "Description") + "</th></tr>")
-            for m in router["mappings"]:
+            vpn = [m for m in router["mappings"] if is_vpn_mapping(m)]
+            for m in [m for m in router["mappings"] if not is_vpn_mapping(m)]:
                 out.append(f"<tr><td>{m['external_port']}/{e(m['protocol'])}</td><td>{e(m['internal_ip'])}:{m['internal_port']}</td><td>{e(m['description'])}</td></tr>")
+            if vpn:
+                names = ", ".join(sorted({m["description"] for m in vpn}))
+                txt = (f"{len(vpn)} automatische VPN-Freigaben ({names}) – gewollt, unbedenklich" if L == 0
+                       else f"{len(vpn)} automatic VPN forwardings ({names}) – intended, harmless")
+                out.append(f"<tr><td colspan='3' class='small'>✓ {e(txt)}</td></tr>")
             out.append("</table>")
         elif not router.get("error"):
             out.append("<div>" + ("Keine Portfreigaben gefunden. 👍" if L == 0 else "No port forwardings found. 👍") + "</div>")

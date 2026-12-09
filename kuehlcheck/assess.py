@@ -70,6 +70,14 @@ MEASURES = {
 MEASURE_ORDER = ["close_forward", "password", "safety_limit", "alarm", "secure_remote", "risky_ports", "night", "segment", "firmware"]
 
 
+VPN_HINTS = ("tailscale", "wireguard", "zerotier", "openvpn", "nebula")
+
+
+def is_vpn_mapping(m: dict) -> bool:
+    """Automatische Freigaben von VPN-Software sind gewollt und kein Risiko für die Kühlung."""
+    return any(h in (m.get("description") or "").lower() for h in VPN_HINTS)
+
+
 def _f(sev, de, en, measures, detail=""):
     return {"sev": sev, "de": de, "en": en, "measures": measures, "detail": detail}
 
@@ -91,7 +99,7 @@ def assess(answers: dict, scan: dict | None = None, router: dict | None = None, 
         findings.append(_f("krit", "Kältesteuerung ist per Portfreigabe direkt aus dem Internet erreichbar.",
                            "Refrigeration controller is directly reachable from the internet via port forwarding.",
                            ["close_forward", "password", "secure_remote", "safety_limit"], lst))
-    other_maps = [m for m in maps if m not in exposed and m.get("enabled", True)]
+    other_maps = [m for m in maps if m not in exposed and m.get("enabled", True) and not is_vpn_mapping(m)]
     if other_maps:
         lst = ", ".join(f"{m['internal_ip']}:{m['internal_port']} ({m.get('description') or '?'})" for m in other_maps[:8])
         findings.append(_f("mittel", "Weitere Portfreigaben im Router – prüfen, ob sie noch gebraucht werden.",

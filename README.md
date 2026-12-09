@@ -63,7 +63,7 @@ python run.py --demo
 
 ```bash
 python run.py --cli --netz 192.168.178.0/24 --antworten antworten.json --warenwert 40000 --out bericht.html
-python selftest.py    # 18 Tests
+python selftest.py    # Selbsttest
 ```
 
 Die Berichte landen im Ordner `Kuehl-Check-Berichte` im Benutzerverzeichnis.

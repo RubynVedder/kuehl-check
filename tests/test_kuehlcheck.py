@@ -138,6 +138,15 @@ class Logik(unittest.TestCase):
         self.assertNotIn("<script>x", build_report(r, "de", "", {"network": "x", "hosts_checked": 1,
                          "devices": [{"ip": "1", "ports": [80], "title": "<script>x</script>", "server": "", "vendor": "", "product": "", "is_controller": False}]}))
 
+    def test_vpn_freigaben_unbedenklich(self):
+        maps = [{"external_port": 41641 + i, "protocol": "UDP", "internal_ip": "192.168.1.5", "internal_port": 41641,
+                 "description": "tailscale-portmap", "enabled": True} for i in range(20)]
+        r = assess(GOOD, {"devices": []}, {"mappings": maps})
+        self.assertEqual(r["ampel"], "gruen")
+        html = build_report(r, "de", router={"mappings": maps, "error": None})
+        self.assertIn("20 automatische VPN-Freigaben", html)
+        self.assertNotIn("41650/UDP", html)
+
     def test_kein_router(self):
         r = upnp.port_mappings("http://127.0.0.1:9/desc.xml", timeout=0.5)
         self.assertTrue(r["error"])

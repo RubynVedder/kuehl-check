@@ -61,7 +61,7 @@ python run.py --demo
 
 ```bash
 python run.py --cli --lang en --netz 192.168.178.0/24 --antworten answers.json --warenwert 40000 --out report.html
-python selftest.py    # 18 tests
+python selftest.py    # self-test
 ```
 
 Reports are saved in the `Kuehl-Check-Berichte` folder in your home directory.
