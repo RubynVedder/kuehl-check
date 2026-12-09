@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kühl-Check by Rubyn AI</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#eef2f6}
+header{background:#0b1220;color:#e2e8f0;height:60px;display:flex;align-items:center;gap:14px;padding:0 26px}
+.logo{font:800 18px system-ui;letter-spacing:.12em}.logo span{color:#22d3ee}.by{font-size:12px;color:#64748b}
+.lang{margin-left:auto;display:flex;gap:4px}.lang button{background:#111a2e;border:1px solid #334155;color:#94a3b8;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600}
+.lang button.on{border-color:#22d3ee;color:#e0f7fb}
+.steps{display:flex;gap:6px;justify-content:center;padding:18px 0 0}.steps i{width:46px;height:5px;border-radius:3px;background:#cbd5e1}.steps i.on{background:#0e7490}
+main{max-width:880px;margin:0 auto;padding:18px 22px 60px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px 32px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+h1{font-size:28px;margin:0 0 6px;line-height:1.2}h2{font-size:21px;margin:0 0 14px}.lead{color:#475569;font-size:16px}
+.k{font:700 11px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#0e7490;margin-bottom:6px}
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.layer{border:1px solid #e2e8f0;border-radius:10px;padding:14px;background:#f8fafc}
+.layer b{display:block;margin-bottom:4px}.layer small{color:#64748b}
+.incident{border-left:4px solid #f59e0b;background:#fffbeb;padding:12px 16px;border-radius:6px;margin:18px 0;color:#78350f;font-size:14px}
+.btn{background:#0e7490;color:#fff;border:0;border-radius:9px;padding:11px 20px;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover{background:#155e75}.btn.ghost{background:transparent;color:#0e7490;border:1px solid #0e7490}.row{display:flex;gap:10px;margin-top:22px;align-items:center}
+label.f{display:block;font-weight:600;margin:16px 0 6px}input[type=text],input[type=number]{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+.q{padding:14px 0;border-top:1px solid #f1f5f9}.q:first-of-type{border-top:0}.q p{margin:0 0 8px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{border:1px solid #cbd5e1;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:14px;background:#fff}
+.opts input{display:none}.opts label:has(input:checked){border-color:#0e7490;background:#ecfeff;color:#155e75;font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px}.chk input{margin-top:4px;width:17px;height:17px}.chk small{display:block;color:#64748b}
+.bar{height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden;margin-top:16px}.bar div{height:100%;width:0;background:#0e7490;transition:width .3s}
+.status{font-size:13px;color:#64748b;margin-top:8px}.err{color:#b91c1c;font-weight:600;margin-top:10px}
+iframe{width:100%;height:72vh;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+.hide{display:none}.note{font-size:13px;color:#64748b}
+@media(max-width:700px){.layers{grid-template-columns:1fr}.card{padding:20px}}
+</style></head>
+<body>
+<header><div class="logo">KÜHL<span>·</span>CHECK</div><div class="by">by Rubyn AI · <span id="ver"></span></div>
+<div class="lang"><button data-l="de" class="on">DE</button><button data-l="en">EN</button></div></header>
+<div class="steps"><i></i><i></i><i></i><i></i><i></i></div>
+<main>
+<section class="card" data-step="0">
+  <div class="k" data-t="k0"></div><h1 data-t="h0"></h1><p class="lead" data-t="lead0"></p>
+  <div class="incident" data-t="incident"></div>
+  <div class="layers">
+    <div class="layer"><b data-t="l1"></b><small data-t="l1s"></small></div>
+    <div class="layer"><b data-t="l2"></b><small data-t="l2s"></small></div>
+    <div class="layer"><b data-t="l3"></b><small data-t="l3s"></small></div>
+  </div>
+  <p class="note" data-t="privacy"></p>
+  <div class="row"><button class="btn" id="go0" data-t="start"></button></div>
+</section>
+
+<section class="card hide" data-step="1">
+  <div class="k" data-t="k1"></div><h2 data-t="h1"></h2>
+  <label class="f" data-t="biz"></label><input type="text" id="business" data-tp="bizph">
+  <label class="f" data-t="goods"></label><input type="number" id="goods" min="0" step="500" placeholder="25000">
+  <p class="note" data-t="goodsnote"></p>
+  <div class="row"><button class="btn ghost back" data-t="back"></button><button class="btn" id="go1" data-t="next"></button></div>
+</section>
+
+<section class="card hide" data-step="2">
+  <div class="k" data-t="k2"></div><h2 data-t="h2"></h2><div id="qs"></div>
+  <div class="row"><button class="btn ghost back" data-t="back"></button><button class="btn" id="go2" data-t="next"></button></div>
+</section>
+
+<section class="card hide" data-step="3">
+  <div class="k" data-t="k3"></div><h2 data-t="h3"></h2><p class="lead" data-t="lead3"></p>
+  <label class="f" data-t="net"></label><input type="text" id="targets">
+  <div class="chk"><input type="checkbox" id="router" checked><div><span data-t="routerchk"></span><small data-t="routernote"></small></div></div>
+  <div class="chk"><input type="checkbox" id="internet"><div><span data-t="inetchk"></span><small data-t="inetnote"></small></div></div>
+  <div class="bar hide" id="bar"><div></div></div><div class="status" id="status"></div><div class="err" id="err"></div>
+  <div class="row"><button class="btn ghost back" data-t="back"></button><button class="btn" id="scan" data-t="scan"></button>
+  <button class="btn ghost" id="skip" data-t="skip"></button></div>
+</section>
+
+<section class="card hide" data-step="4">
+  <div class="k" data-t="k4"></div><h2 data-t="h4"></h2>
+  <iframe id="rep" title="Bericht"></iframe>
+  <p class="note"><span data-t="saved"></span> <code id="file"></code></p>
+  <div class="row"><button class="btn" id="print" data-t="print"></button><button class="btn ghost" id="again" data-t="again"></button></div>
+</section>
+</main>
+<script>
+const TX={
+de:{k0:'Kostenloser Sicherheits-Check · ohne Abo',h0:'Ist Ihre Kühlung von außen steuerbar?',
+lead0:'Kühl-Check prüft in wenigen Minuten, ob Kältesteuerungen in Ihrem Betrieb aus dem Internet erreichbar sind, und zeigt Schritt für Schritt, wie Sie die Lücken schließen – auch ohne IT-Abteilung.',
+incident:'<b>Warum jetzt?</b> Im Herbst 2026 wurden laut Medienberichten Kälteanlagen in Supermärkten und bei Pharma-Händlern in mehreren europäischen Ländern nachts per Fernzugriff in den Abtau-Modus geschaltet. Ursache: Steuerungen hingen offen im Internet, oft mit Standard-Passwort. Ware verdarb tonnenweise.',
+l1:'1 · Nicht erreichbar',l1s:'Keine Steuerung direkt im Internet, kein Standard-Passwort.',
+l2:'2 · Früh bemerken',l2s:'Unabhängiger Temperatur-Alarm aufs Handy + Notfallkarte.',
+l3:'3 · Harte Grenze',l3s:'Sicherheitsthermostat in Hardware – kann nicht gehackt werden.',
+privacy:'🔒 Läuft komplett auf diesem Computer. Es wird nichts hochgeladen, nichts angemeldet und nichts an Ihren Geräten verändert.',
+start:'Check starten',k1:'Schritt 1 von 4',h1:'Ihr Betrieb',biz:'Name des Betriebs (erscheint nur im Bericht)',bizph:'z. B. Markt Müller',
+goods:'Warenwert in Kühlung und Tiefkühlung (Euro, ungefähr)',goodsnote:'Damit schätzen wir, was in einer Nacht verderben könnte. Optional.',
+back:'Zurück',next:'Weiter',k2:'Schritt 2 von 4',h2:'Sechs kurze Fragen',
+k3:'Schritt 3 von 4',h3:'Netz-Check',lead3:'Wir suchen in Ihrem lokalen Netz nach Kältesteuerungen und fragen den Router, ob Geräte nach außen freigegeben sind. Nur lesend – es wird nichts verändert.',
+net:'Zu prüfendes Netz (nur eigene, lokale Adressen)',routerchk:'Router nach Portfreigaben fragen (UPnP)',routernote:'Zeigt, welche Geräte aus dem Internet erreichbar gemacht wurden.',
+inetchk:'Zusätzlich die Sicht aus dem Internet prüfen (freiwillig)',inetnote:'Ihre öffentliche IP-Adresse wird dafür an zwei kostenlose Dienste (ipify, Shodan InternetDB) übermittelt.',
+scan:'Netz prüfen',skip:'Ohne Netz-Check weiter',k4:'Schritt 4 von 4',h4:'Ihr Ergebnis',saved:'Bericht gespeichert unter:',print:'Drucken / PDF',again:'Neuer Check',
+ph_net:'Prüfe Adressen',ph_router:'Frage Router …',ph_inet:'Prüfe Sicht aus dem Internet …',miss:'Bitte alle Fragen beantworten.'},
+en:{k0:'Free security check · no subscription',h0:'Can your refrigeration be controlled from outside?',
+lead0:'Cooling Check finds out in a few minutes whether refrigeration controllers in your business are reachable from the internet, and shows step by step how to close the gaps – no IT department needed.',
+incident:'<b>Why now?</b> In autumn 2026, according to media reports, refrigeration systems in supermarkets and pharma wholesalers in several European countries were remotely switched into defrost mode at night. Cause: controllers openly on the internet, often with default passwords. Tons of goods spoiled.',
+l1:'1 · Not reachable',l1s:'No controller directly on the internet, no default password.',
+l2:'2 · Notice early',l2s:'Independent temperature alarm to your phone + emergency card.',
+l3:'3 · Hard limit',l3s:'Safety thermostat in hardware – cannot be hacked.',
+privacy:'🔒 Runs entirely on this computer. Nothing is uploaded, nothing logged into, nothing changed on your devices.',
+start:'Start check',k1:'Step 1 of 4',h1:'Your business',biz:'Business name (appears only in the report)',bizph:'e.g. Miller Market',
+goods:'Value of chilled and frozen goods (euros, approx.)',goodsnote:'Used to estimate what could spoil in one night. Optional.',
+back:'Back',next:'Next',k2:'Step 2 of 4',h2:'Six short questions',
+k3:'Step 3 of 4',h3:'Network check',lead3:'We look for refrigeration controllers on your local network and ask the router whether devices are exposed to the outside. Read-only – nothing is changed.',
+net:'Network to check (own, local addresses only)',routerchk:'Ask the router for port forwardings (UPnP)',routernote:'Shows which devices were made reachable from the internet.',
+inetchk:'Also check the view from the internet (optional)',inetnote:'Your public IP address is sent to two free services (ipify, Shodan InternetDB) for this.',
+scan:'Check network',skip:'Continue without network check',k4:'Step 4 of 4',h4:'Your result',saved:'Report saved at:',print:'Print / PDF',again:'New check',
+ph_net:'Checking addresses',ph_router:'Asking router …',ph_inet:'Checking view from the internet …',miss:'Please answer all questions.'}};
+let lang='de',step=0,info=null,net=null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function render(){document.documentElement.lang=lang;const t=TX[lang];
+ $$('[data-t]').forEach(el=>el.innerHTML=t[el.dataset.t]??'');$$('[data-tp]').forEach(el=>el.placeholder=t[el.dataset.tp]);
+ $$('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+ if(info){$('#qs').innerHTML=info.questions.map(q=>`<div class="q"><p>${q[lang]}</p><div class="opts">${q.options.map(o=>
+  `<label><input type="radio" name="${q.id}" value="${o[0]}" ${ans[q.id]===o[0]?'checked':''}>${lang==='de'?o[1]:o[2]}</label>`).join('')}</div></div>`).join('');}}
+const ans={};document.addEventListener('change',e=>{if(e.target.type==='radio')ans[e.target.name]=e.target.value});
+function show(n){step=n;$$('section').forEach(s=>s.classList.toggle('hide',+s.dataset.step!==n));$$('.steps i').forEach((i,k)=>i.classList.toggle('on',k<=n));window.scrollTo(0,0)}
+$$('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;render()});
+$$('.back').forEach(b=>b.onclick=()=>show(step-1));
+$('#go0').onclick=()=>show(1);$('#go1').onclick=()=>show(2);
+$('#go2').onclick=()=>{if(info.questions.some(q=>!ans[q.id])){alertBox(TX[lang].miss);return}show(3)};
+function alertBox(m){let el=document.getElementById('qerr');if(!el){el=document.createElement('div');el.id='qerr';el.className='err';$('#qs').after(el)}el.textContent=m;setTimeout(()=>el.textContent='',3500)}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+$('#scan').onclick=async()=>{$('#err').textContent='';$('#bar').classList.remove('hide');$('#scan').disabled=true;
+ const poll=setInterval(async()=>{const p=await (await fetch('/api/progress')).json();const t=TX[lang];
+  if(p.phase==='net'&&p.total){$('#bar div').style.width=(p.done/p.total*90)+'%';$('#status').textContent=`${t.ph_net}: ${p.done} / ${p.total}`}
+  if(p.phase==='router'){$('#bar div').style.width='93%';$('#status').textContent=t.ph_router}
+  if(p.phase==='internet'){$('#bar div').style.width='97%';$('#status').textContent=t.ph_inet}},300);
+ try{net=await post('/api/scan',{targets:$('#targets').value,router:$('#router').checked,internet:$('#internet').checked});
+  $('#bar div').style.width='100%';await report()}catch(e){$('#err').textContent=e.message}finally{clearInterval(poll);$('#scan').disabled=false}};
+$('#skip').onclick=()=>{net=null;report()};
+async function report(){const r=await post('/api/report',{lang,answers:ans,business:$('#business').value,goods_value:$('#goods').value,
+ scan:net?.scan,router:net?.router,internet:net?.internet});$('#rep').srcdoc=r.html;$('#file').textContent=r.file;show(4)}
+$('#print').onclick=()=>$('#rep').contentWindow.print();
+$('#again').onclick=()=>{for(const k in ans)delete ans[k];net=null;$('#bar').classList.add('hide');$('#bar div').style.width='0';$('#status').textContent='';render();show(0)};
+fetch('/api/info').then(r=>r.json()).then(j=>{info=j;$('#ver').textContent='v'+j.version;$('#targets').value=j.network;render()});
+render();show(0);
+</script></body></html>

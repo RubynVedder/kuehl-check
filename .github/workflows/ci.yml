@@ -1,0 +1,16 @@
+name: Selbsttest
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Testadressen 127.0.0.x (macOS)
+        if: runner.os == 'macOS'
+        run: for i in 20 21 22 23 30 31 40; do sudo ifconfig lo0 alias 127.0.0.$i up; done
+      - run: python selftest.py
