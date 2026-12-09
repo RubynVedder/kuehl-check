@@ -90,7 +90,9 @@ def make_handler(app: App):
             import datetime
             f = REPORT_DIR / f"Kuehl-Check-{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}.html"
             f.write_text(html, encoding="utf-8")
-            return {"result": res, "html": html, "file": str(f)}
+            home = str(pathlib.Path.home())
+            shown = "~" + str(f)[len(home):] if str(f).startswith(home) else str(f)
+            return {"result": res, "html": html, "file": str(f), "file_display": shown}
 
     return H
 

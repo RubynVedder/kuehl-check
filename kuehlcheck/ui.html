@@ -131,9 +131,9 @@ $('#scan').onclick=async()=>{$('#err').textContent='';$('#bar').classList.remove
   $('#bar div').style.width='100%';await report()}catch(e){$('#err').textContent=e.message}finally{clearInterval(poll);$('#scan').disabled=false}};
 $('#skip').onclick=()=>{net=null;report()};
 async function report(){const r=await post('/api/report',{lang,answers:ans,business:$('#business').value,goods_value:$('#goods').value,
- scan:net?.scan,router:net?.router,internet:net?.internet});$('#rep').srcdoc=r.html;$('#file').textContent=r.file;show(4)}
+ scan:net?.scan,router:net?.router,internet:net?.internet});$('#rep').srcdoc=r.html;$('#file').textContent=r.file_display||r.file;show(4)}
 $('#print').onclick=()=>$('#rep').contentWindow.print();
-$('#again').onclick=()=>{for(const k in ans)delete ans[k];net=null;$('#bar').classList.add('hide');$('#bar div').style.width='0';$('#status').textContent='';render();show(0)};
+$('#again').onclick=()=>{for(const k in ans)delete ans[k];net=null;$('#business').value='';$('#goods').value='';$('#err').textContent='';$('#bar').classList.add('hide');$('#bar div').style.width='0';$('#status').textContent='';render();show(0)};
 fetch('/api/info').then(r=>r.json()).then(j=>{info=j;$('#ver').textContent='v'+j.version;$('#targets').value=j.network;render()});
 render();show(0);
 </script></body></html>
