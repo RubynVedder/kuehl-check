@@ -178,3 +178,35 @@ class Internet(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+def _ok_answers():
+    return {"remote": "vpn", "password": "yes", "limit": "yes", "alarm": "yes", "night": "yes", "firmware": "yes"}
+
+
+def test_modbus_forward_without_scan_is_critical():
+    # Ohne Netz-Scan war eine Freigabe auf Modbus (502) nur „mittel“.
+    from kuehlcheck.assess import assess
+    router = {"mappings": [{"internal_ip": "192.168.1.50", "internal_port": 502, "external_port": 502,
+                            "protocol": "TCP", "description": "wartung"}]}
+    r = assess(_ok_answers(), scan=None, router=router)
+    assert r["ampel"] == "rot" and r["exposed"] == 1
+
+
+def test_vpn_description_does_not_hide_controller_port():
+    # Beschreibung „OpenVPN“ auf TCP 8080 wurde früher als harmloses VPN ignoriert.
+    from kuehlcheck.assess import assess, is_vpn_mapping
+    fake = {"internal_ip": "192.168.1.60", "internal_port": 8080, "external_port": 8080,
+            "protocol": "TCP", "description": "OpenVPN"}
+    real = {"internal_ip": "192.168.1.2", "internal_port": 41641, "external_port": 41641,
+            "protocol": "UDP", "description": "Tailscale"}
+    assert not is_vpn_mapping(fake) and is_vpn_mapping(real)
+    r = assess(_ok_answers(), router={"mappings": [fake, real]})
+    assert any("192.168.1.60:8080" in f["detail"] for f in r["findings"])
+    assert not any("41641" in f["detail"] for f in r["findings"])
+
+
+def test_router_check_reminds_manual_forwardings():
+    from kuehlcheck.assess import assess
+    r = assess(_ok_answers(), router={"mappings": []})
+    assert r["ampel"] == "gruen" and "router_manual" in r["measures"]

@@ -49,8 +49,8 @@ MEASURES = {
         "de": "Fernwartung nur noch über einen gesicherten Zugang (VPN, z. B. WireGuard im Router), der bei Bedarf eingeschaltet wird.",
         "en": "Remote maintenance only through a secured access (VPN, e.g. WireGuard in the router) that is switched on when needed."},
     "safety_limit": {"cost": "ca. 50–250 € inkl. Einbau", "who": ("Elektro-/Kältefachbetrieb, 1–2 h", "Electrical/refrigeration contractor, 1–2 h"),
-        "de": "Harte Sicherheitsgrenze nachrüsten: Sicherheitsthermostat trennt die Abtauheizung bei zu hoher Raumtemperatur, Zeitrelais begrenzt jede Abtauung. Nicht per Netz steuerbar – kann nicht gehackt werden. Brief an den Fachbetrieb liegt diesem Bericht bei.",
-        "en": "Retrofit a hard safety limit: a safety thermostat cuts the defrost heater when the room gets too warm, a timer relay limits every defrost. Not network-controlled – cannot be hacked. A letter for the contractor is attached."},
+        "de": "Harte Sicherheitsgrenze nachrüsten: Sicherheitsthermostat trennt die Abtauheizung bei zu hoher Raumtemperatur, Zeitrelais begrenzt jede Abtauung. Nicht per Netz steuerbar, daher nicht aus der Ferne auszuhebeln. Schützt gegen Fernbefehle „Heizen/Abtauen“, nicht gegen eine abgeschaltete Kühlung (dafür: unabhängiger Alarm). Brief an den Fachbetrieb liegt diesem Bericht bei.",
+        "en": "Retrofit a hard safety limit: a safety thermostat cuts the defrost heater when the room gets too warm, a timer relay limits every defrost. Not network-controlled, so it cannot be overridden remotely. Protects against remote 'heat/defrost' commands, not against cooling being switched off (for that: independent alarm). A letter for the contractor is attached."},
     "alarm": {"cost": "ca. 30–80 €", "who": ("Sie selbst, 30 Min.", "You, 30 min"),
         "de": "Unabhängigen Temperatur-Alarm einrichten (eigener Fühler mit SMS/App-Meldung, eigene Stromversorgung bzw. Batterie). Grenzwert z. B. 8 °C bei Plus-Kühlung, −15 °C bei Tiefkühlung.",
         "en": "Install an independent temperature alarm (own sensor with SMS/app alert, own power or battery). Threshold e.g. 8 °C for chilled, −15 °C for frozen."},
@@ -67,15 +67,28 @@ MEASURES = {
         "de": "Kältesteuerung in ein eigenes Netz (Gast-/VLAN-Netz) trennen – nicht im selben WLAN wie Kasse und Kunden.",
         "en": "Put the refrigeration controllers into a separate network (guest/VLAN) – not on the same Wi-Fi as tills and customers."},
 }
-MEASURE_ORDER = ["close_forward", "password", "safety_limit", "alarm", "secure_remote", "risky_ports", "night", "segment", "firmware"]
+MEASURES["router_manual"] = {"cost": "0 €", "who": ("Sie selbst / IT-Bekannter, 10 Min.", "You / IT-savvy friend, 10 min"),
+    "de": "Im Router-Menü unter „Portfreigaben“ (Fritzbox: Internet → Freigaben) nachsehen. Von Hand angelegte Freigaben – typisch für Fernwartung durch den Monteur – sieht Kühl-Check über UPnP nicht.",
+    "en": "Check the router menu under 'Port forwarding'. Manually created forwardings – typical for technician remote access – are not visible to Kühl-Check via UPnP."}
+MEASURE_ORDER = ["close_forward", "router_manual", "password", "safety_limit", "alarm", "secure_remote", "risky_ports", "night", "segment", "firmware"]
 
 
 VPN_HINTS = ("tailscale", "wireguard", "zerotier", "openvpn", "nebula")
 
 
+# Steuerungs-/Industrieprotokolle: eine Freigabe darauf ist auch ohne erkanntes Gerät kritisch
+OT_PROTO_PORTS = (502, 4840)
+
+
 def is_vpn_mapping(m: dict) -> bool:
-    """Automatische Freigaben von VPN-Software sind gewollt und kein Risiko für die Kühlung."""
-    return any(h in (m.get("description") or "").lower() for h in VPN_HINTS)
+    """Automatische Freigaben von VPN-Software sind gewollt und kein Risiko für die Kühlung.
+
+    Der Beschreibungstext ist frei setzbar – er allein reicht nicht. VPN-Tunnel laufen über UDP und
+    nie auf einem der bekannten Steuerungs-/Web-/Fernwartungs-Ports.
+    """
+    return (any(h in (m.get("description") or "").lower() for h in VPN_HINTS)
+            and (m.get("protocol") or "").upper() == "UDP"
+            and m.get("internal_port") not in PORTS)
 
 
 def _f(sev, de, en, measures, detail=""):
@@ -93,17 +106,31 @@ def assess(answers: dict, scan: dict | None = None, router: dict | None = None, 
 
     # --- Router-Freigaben auf Steuerungen (genau das Muster des Vorfalls)
     maps = (router or {}).get("mappings", [])
-    exposed = [m for m in maps if m.get("enabled", True) and m.get("internal_ip") in ot_ips]
+    # kritisch: Freigabe auf ein erkanntes OT-Gerät ODER auf ein Steuerungsprotokoll (auch ohne Netz-Scan)
+    exposed = [m for m in maps if m.get("enabled", True)
+               and (m.get("internal_ip") in ot_ips or m.get("internal_port") in OT_PROTO_PORTS)]
     if exposed:
         lst = ", ".join(f"{m['internal_ip']}:{m['internal_port']} ← extern {m['external_port']}" for m in exposed)
         findings.append(_f("krit", "Kältesteuerung ist per Portfreigabe direkt aus dem Internet erreichbar.",
                            "Refrigeration controller is directly reachable from the internet via port forwarding.",
                            ["close_forward", "password", "secure_remote", "safety_limit"], lst))
     other_maps = [m for m in maps if m not in exposed and m.get("enabled", True) and not is_vpn_mapping(m)]
+    risky_maps = [m for m in other_maps if m.get("internal_port") in RISKY_PORTS]
+    if risky_maps:
+        lst = ", ".join(f"{m['internal_ip']}:{m['internal_port']} ({PORTS[m['internal_port']][0]})" for m in risky_maps[:8])
+        findings.append(_f("hoch", "Portfreigabe auf einen unsicheren Dienst (Telnet/FTP/MQTT/VNC) – von außen erreichbar.",
+                           "Port forwarding to an insecure service (Telnet/FTP/MQTT/VNC) – reachable from outside.",
+                           ["close_forward", "risky_ports"], lst))
+        other_maps = [m for m in other_maps if m not in risky_maps]
     if other_maps:
         lst = ", ".join(f"{m['internal_ip']}:{m['internal_port']} ({m.get('description') or '?'})" for m in other_maps[:8])
         findings.append(_f("mittel", "Weitere Portfreigaben im Router – prüfen, ob sie noch gebraucht werden.",
                            "Further port forwardings in the router – check whether they are still needed.", ["close_forward"], lst))
+
+    if router is not None:
+        findings.append(_f("info", "Router-Abfrage sieht nur per UPnP angelegte Freigaben. Von Hand im Router eingerichtete Freigaben (typisch für Monteur-Fernwartung) sind hier nicht sichtbar – bitte im Router-Menü prüfen.",
+                           "The router query only sees UPnP-created forwardings. Forwardings set up manually in the router (typical for technician remote access) are not visible here – please check the router menu.",
+                           ["router_manual"]))
 
     # --- Internet-Sicht
     inet_ports = set((internet or {}).get("ports", []))

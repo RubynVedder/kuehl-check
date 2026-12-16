@@ -28,13 +28,13 @@ Große Ketten haben dafür eine IT-Abteilung. Ein kleiner Markt hat einen Kälte
 | **2 · Früh bemerken** | Unabhängiger Temperatur-Alarm aufs Handy, Notfallkarte am Schaltschrank | ca. 30–80 € |
 | **3 · Harte Grenze** | Sicherheitsthermostat und Abtau-Zeitrelais **in Hardware**. Ein Fernbefehl „Heizen“ läuft ins Leere, weil diese Teile an keinem Netz hängen und sich nicht hacken lassen. | ca. 50–250 € inkl. Einbau |
 
-Schicht 1 schließt die Tür, durch die der Angriff kam. Schicht 3 sorgt dafür, dass auch ein erfolgreicher Angriff die Ware nicht mehr gefährdet.
+Schicht 1 schließt die Tür, durch die der Angriff kam. Schicht 3 begrenzt den Schaden durch einen Fernbefehl „Abtauen/Heizen“: Die Heizung wird hart abgeschaltet. Gegen einen Angriff, der die Kühlung einfach **ausschaltet**, hilft sie nicht – dafür ist Schicht 2 (unabhängiger Alarm + jemand, der nachts kommt) da.
 
 ## Was Kühl-Check macht
 
 1. **Sechs kurze Fragen**: Wie kommt der Monteur von außen an die Anlage? Ist das Werks-Passwort noch aktiv? Gibt es einen Alarm und eine Sicherheitsgrenze?
 2. **Netz-Check (nur lesend)**: Kühl-Check sucht im lokalen Netz nach Kältesteuerungen (u. a. Danfoss, Copeland/Dixell, Carel, Eliwell, Wurm) und nach riskanten Diensten wie Telnet, FTP, Modbus oder VNC.
-3. **Router fragen**: Er liest über UPnP aus, welche Geräte per Portfreigabe aus dem Internet erreichbar sind. Das ist genau das Muster der Angriffe.
+3. **Router fragen**: Er liest über UPnP aus, welche Geräte per Portfreigabe aus dem Internet erreichbar sind. Das ist genau das Muster der Angriffe. **Grenze:** UPnP zeigt nur Freigaben, die Geräte selbst angelegt haben. Von Hand im Router eingerichtete Freigaben (typisch für Monteur-Fernwartung) sind so nicht sichtbar – der Bericht erinnert daran, diese im Router-Menü zu prüfen.
 4. **Optional die Sicht aus dem Internet**: Kühl-Check fragt nach, welche Ports Ihres Anschlusses öffentlich bekannt offen sind (über ipify und Shodan InternetDB, kostenlos, nur mit Ihrer Zustimmung).
 5. **Bericht zum Ausdrucken** mit diesen Teilen:
    - Ampel und Schätzung, was in einer Nacht verderben könnte
@@ -43,6 +43,16 @@ Schicht 1 schließt die Tür, durch die der Angriff kam. Schicht 3 sorgt dafür,
    - **fertiger Brief an den Kälte-/Elektrofachbetrieb** für die Sicherheitsgrenze
 
 ![Bericht](docs/bericht.png)
+
+## Grenzen (offen benannt)
+
+- **Router-Freigaben:** Über UPnP sieht Kühl-Check nur Freigaben, die Geräte selbst angelegt haben. Von Hand eingerichtete Freigaben (der häufigste Weg für Monteur-Fernwartung) sind unsichtbar – der Bericht erinnert daran, sie im Router-Menü zu prüfen.
+- **Geräte-Erkennung:** Eine Kältesteuerung wird nur erkannt, wenn sie eine Web-Oberfläche mit Herstellerhinweis zeigt (Startseite, Titel, Server-Kopfzeile). Steuerungen ohne Web-Oberfläche, hinter Gateways oder in anderen Netzsegmenten/VLANs werden nicht gefunden. „Keine Steuerung gefunden“ heißt nicht „keine vorhanden“.
+- **Port-Liste:** Geprüft werden 13 typische Ports, kein vollständiger Port-Scan.
+- **Internet-Sicht:** Shodan InternetDB ist ein Momentbild aus der Vergangenheit, kein Live-Test von außen. Hinter Carrier-Grade-NAT (viele Mobilfunk-/Glasfaseranschlüsse) zeigt sie nicht Ihren Anschluss.
+- **Fragebogen:** Die Ampel stützt sich zu einem großen Teil auf Ihre Antworten. Falsche oder geschätzte Antworten ergeben eine falsche Ampel.
+- **Schadensschätzung:** bewusst grob (fester Anteil 5–100 % des Warenwerts je nach Alarm/Sicherheitsgrenze), keine Kälte- oder Temperaturberechnung.
+- **Grünes Ergebnis** heißt: nichts Auffälliges gefunden – keine Bestätigung, dass die Anlage sicher ist.
 
 **Was Kühl-Check nicht tut:** Er meldet sich nirgends an, probiert keine Passwörter aus und verändert nichts an Geräten oder Router. Öffentliche Internet-Adressen lehnt er grundsätzlich ab, geprüft wird nur das eigene Netz.
 

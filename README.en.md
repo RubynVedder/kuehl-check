@@ -28,19 +28,29 @@ Large chains have an IT department. A small shop has a refrigeration technician,
 | **2 · Notice early** | Independent temperature alarm to your phone, emergency card on the cabinet | approx. €30–80 |
 | **3 · Hard limit** | Safety thermostat and defrost timer relay **in hardware**. A remote "heat" command has no effect, because these parts are on no network and cannot be hacked. | approx. €50–250 incl. installation |
 
-Layer 1 closes the door the attack came through. Layer 3 makes sure that even a successful attack can no longer endanger the goods.
+Layer 1 closes the door the attack came through. Layer 3 limits the damage from a remote 'defrost/heat' command: the heater is cut off in hardware. It does not help against an attack that simply **switches cooling off** – that is what layer 2 (independent alarm + someone who comes at night) is for.
 
 ## What Cooling Check does
 
 1. **Six short questions**: How does the technician access the system remotely? Is the factory password still active? Is there an alarm and a safety limit?
 2. **Network check (read-only)**: It looks for refrigeration controllers on the local network (e.g. Danfoss, Copeland/Dixell, Carel, Eliwell, Wurm) and for risky services such as Telnet, FTP, Modbus or VNC.
-3. **Asks the router**: It reads via UPnP which devices are reachable from the internet through port forwarding. That is exactly the pattern of the attacks.
+3. **Asks the router**: It reads via UPnP which devices are reachable from the internet through port forwarding. That is exactly the pattern of the attacks. **Limit:** UPnP only shows forwardings that devices created themselves. Forwardings set up manually in the router (typical for technician remote access) are not visible this way – the report reminds you to check them in the router menu.
 4. **Optional view from the internet**: It checks which ports of your connection are publicly known to be open (via ipify and Shodan InternetDB, free, only with your consent).
 5. **Printable report** with these parts:
    - Traffic light and an estimate of what could spoil in one night
    - Findings and an **action plan with costs**
    - **Emergency card** for the control cabinet
    - **Ready-made letter to your contractor** for the safety limit
+
+## Limits (stated openly)
+
+- **Router forwardings:** via UPnP Kühl-Check only sees forwardings that devices created themselves. Manually set-up forwardings (the most common route for technician remote access) are invisible – the report reminds you to check them in the router menu.
+- **Device detection:** a controller is only recognised if it shows a web interface with a vendor hint (start page, title, server header). Controllers without a web interface, behind gateways or in other segments/VLANs are not found. "No controller found" does not mean "none present".
+- **Port list:** 13 typical ports are checked, not a full port scan.
+- **Internet view:** Shodan InternetDB is a past snapshot, not a live external test. Behind carrier-grade NAT it does not show your connection.
+- **Questionnaire:** the traffic light relies heavily on your answers. Wrong or guessed answers give a wrong result.
+- **Loss estimate:** deliberately rough (fixed share 5–100 % of goods value depending on alarm/safety limit), no thermal calculation.
+- **Green result** means nothing suspicious was found – not a confirmation that the system is secure.
 
 **What it does not do:** It never logs in anywhere, never tries passwords and never changes devices or the router. It refuses public internet addresses and checks only your own network.
 
