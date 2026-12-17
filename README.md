@@ -16,7 +16,7 @@ Läuft komplett auf dem eigenen Computer, ohne Konto, ohne Cloud und ohne Instal
 
 ## Welches Problem es löst
 
-Im Herbst 2026 wurden laut Medienberichten Kälteanlagen in Supermärkten, bei Blutbanken und bei einem Pharma-Händler in mehreren europäischen Ländern **nachts per Fernzugriff in den Abtau-Modus geschaltet**. Die Kühlung lief nicht mehr, die Räume heizten sich auf, und tonnenweise Ware verdarb. Möglich war das, weil die Webserver der Kältesteuerungen **offen im Internet** hingen, oft noch mit **Standard-Passwort**. Nach Angaben der Bundesregierung hätte das „jedermann“ ausführen können.
+Im Herbst 2026 wurden laut Medienberichten Kälteanlagen in Supermärkten, bei Blutbanken und bei einem Pharma-Händler in mehreren europäischen Ländern **nachts per Fernzugriff in den Abtau-Modus geschaltet**. Die Kühlung lief nicht mehr, die Räume heizten sich auf, und tonnenweise Ware verdarb. Möglich war das, weil die Webserver der Kältesteuerungen **offen im Internet** hingen, oft noch mit **Standard-Passwort**.
 
 Große Ketten haben dafür eine IT-Abteilung. Ein kleiner Markt hat einen Kälte-Monteur, einen Router und viel Ware in der Kühlung. Für diese Betriebe ist Kühl-Check gemacht.
 

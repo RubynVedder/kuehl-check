@@ -16,7 +16,7 @@ Runs entirely on your own computer: no account, no cloud, no extra packages to i
 
 ## The problem
 
-In autumn 2026, according to media reports, refrigeration systems in supermarkets, blood banks and at a pharma wholesaler in several European countries were **switched into defrost mode remotely at night**. Cooling stopped, the rooms heated up, and tons of goods spoiled. This was possible because the controllers' web servers were **openly reachable on the internet**, often still with **default passwords**. According to the German government, "anyone" could have carried it out.
+In autumn 2026, according to media reports, refrigeration systems in supermarkets, blood banks and at a pharma wholesaler in several European countries were **switched into defrost mode remotely at night**. Cooling stopped, the rooms heated up, and tons of goods spoiled. This was possible because the controllers' web servers were **openly reachable on the internet**, often still with **default passwords**.
 
 Large chains have an IT department. A small shop has a refrigeration technician, a router and a lot of goods in cold storage. Cooling Check is made for these businesses.
 
